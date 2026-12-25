@@ -1,0 +1,29 @@
+$ kubectl logs order-worker-7d9f8b6c5-xk2lp --previous
+2026-12-20T10:15:01Z INFO  Starting order-worker v2.3.1
+2026-12-20T10:15:02Z INFO  Loading product cache from s3://example-cache/products.json
+2026-12-20T10:15:40Z WARN  Product cache is 1.6 GB, above the 1 GB soft limit
+2026-12-20T10:15:58Z INFO  Cache loaded, 4210331 items
+2026-12-20T10:16:05Z INFO  Processing order batch 1
+
+$ kubectl describe pod order-worker-7d9f8b6c5-xk2lp
+Name:             order-worker-7d9f8b6c5-xk2lp
+Namespace:        shop
+Containers:
+  order-worker:
+    Image:          registry.example.com/shop/order-worker:2.3.1
+    State:          Waiting
+      Reason:       CrashLoopBackOff
+    Last State:     Terminated
+      Reason:       OOMKilled
+      Exit Code:    137
+    Ready:          False
+    Restart Count:  7
+    Limits:
+      memory:  1536Mi
+    Requests:
+      memory:  1Gi
+Events:
+  Type     Reason   Age                From     Message
+  ----     ------   ----               ----     -------
+  Normal   Pulled   9m (x8 over 25m)   kubelet  Container image "registry.example.com/shop/order-worker:2.3.1" already present on machine
+  Warning  BackOff  2m (x25 over 8m)   kubelet  Back-off restarting failed container order-worker in pod order-worker-7d9f8b6c5-xk2lp

@@ -1,0 +1,9 @@
+.venv/
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+reports/
+# your own runbooks stay local; only the made-up examples are committed
+runbooks/*
+!runbooks/examples/

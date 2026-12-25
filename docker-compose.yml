@@ -1,0 +1,11 @@
+services:
+  chroma:
+    image: chromadb/chroma:1.5.9 # keep in step with chromadb-client in pyproject.toml
+    ports:
+      - "127.0.0.1:8002:8000" # this machine only: Chroma has no login
+    volumes:
+      - chroma_data:/data
+    mem_limit: 512m
+
+volumes:
+  chroma_data:

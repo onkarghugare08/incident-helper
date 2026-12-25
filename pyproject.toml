@@ -1,0 +1,37 @@
+[project]
+name = "incident-helper"
+version = "0.1.0"
+description = "Local AI helper that groups log errors and explains the likely cause"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "chromadb-client>=1.5.9",
+    "fastapi>=0.168.4",
+    "httpx>=0.29.0",
+    "langchain-core>=1.9.6",
+    "langchain-ollama>=1.2.0",
+    "langgraph>=1.3.6",
+    "pydantic-settings>=2.16.4",
+    "python-multipart>=0.0.37",
+    "uvicorn>=0.58.0",
+]
+
+[project.scripts]
+incident = "incident.cli:main"
+incident-graph = "incident.viz:write_docs"
+incident-eval = "incident.eval:main"
+incident-ingest = "incident.runbooks:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/incident"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

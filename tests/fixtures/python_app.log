@@ -1,0 +1,34 @@
+2026-12-21 09:00:01,120 INFO  app: Starting payments-api on 0.0.0.0:8080
+2026-12-21 09:00:01,450 INFO  db: Connecting to postgres at db.internal:5432
+2026-12-21 09:00:02,460 ERROR db: Connection attempt 1 failed: connection refused
+2026-12-21 09:00:04,470 ERROR db: Connection attempt 2 failed: connection refused
+2026-12-21 09:00:08,480 ERROR db: Connection attempt 3 failed: connection refused
+2026-12-21 09:00:10,002 INFO  app: Listening for requests
+2026-12-21 09:00:12,900 ERROR app: Request failed for /api/payments/1842
+Traceback (most recent call last):
+  File "/app/payments/views.py", line 41, in create_payment
+    conn = pool.getconn()
+  File "/usr/local/lib/python3.12/site-packages/psycopg2/pool.py", line 169, in getconn
+    return self._connect(key)
+psycopg2.OperationalError: connection to server at "db.internal" (10.0.3.7), port 5432 failed: Connection refused
+	Is the server running on that host and accepting TCP/IP connections?
+2026-12-21 09:00:13,010 INFO  app: GET /health 200
+2026-12-21 09:00:14,480 ERROR db: Connection attempt 4 failed: connection refused
+2026-12-21 09:00:15,300 ERROR app: Request failed for /api/payments/1843
+Traceback (most recent call last):
+  File "/app/payments/views.py", line 41, in create_payment
+    conn = pool.getconn()
+  File "/usr/local/lib/python3.12/site-packages/psycopg2/pool.py", line 169, in getconn
+    return self._connect(key)
+psycopg2.OperationalError: connection to server at "db.internal" (10.0.3.7), port 5432 failed: Connection refused
+	Is the server running on that host and accepting TCP/IP connections?
+2026-12-21 09:00:18,700 ERROR app: Request failed for /api/payments/1851
+Traceback (most recent call last):
+  File "/app/payments/views.py", line 41, in create_payment
+    conn = pool.getconn()
+  File "/usr/local/lib/python3.12/site-packages/psycopg2/pool.py", line 169, in getconn
+    return self._connect(key)
+psycopg2.OperationalError: connection to server at "db.internal" (10.0.3.7), port 5432 failed: Connection refused
+	Is the server running on that host and accepting TCP/IP connections?
+2026-12-21 09:00:20,000 WARN  health: /ready returning 503 (database unavailable)
+2026-12-21 09:00:22,490 ERROR db: Connection attempt 5 failed: connection refused

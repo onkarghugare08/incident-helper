@@ -1,0 +1,32 @@
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 312B done
+#1 DONE 0.1s
+#2 [internal] load metadata for docker.io/library/node:22-alpine
+#2 DONE 1.4s
+#3 [internal] load build context
+#3 transferring context: 48.21kB 0.1s done
+#3 DONE 0.2s
+#4 [1/5] FROM docker.io/library/node:22-alpine
+#4 CACHED
+#5 [2/5] WORKDIR /app
+#5 CACHED
+#6 [3/5] COPY src/ ./
+#6 DONE 0.2s
+#7 [4/5] RUN npm ci
+#7 1.204 npm ERR! code ENOENT
+#7 1.205 npm ERR! syscall open
+#7 1.205 npm ERR! path /app/package.json
+#7 1.206 npm ERR! errno -2
+#7 1.207 npm ERR! enoent ENOENT: no such file or directory, open '/app/package.json'
+#7 1.207 npm ERR! enoent This is related to npm not being able to find a file.
+#7 ERROR: process "/bin/sh -c npm ci" did not complete successfully: exit code: 254
+------
+ > [4/5] RUN npm ci:
+------
+Dockerfile:4
+--------------------
+   3 |     COPY src/ ./
+   4 | >>> RUN npm ci
+   5 |     COPY . .
+--------------------
+ERROR: failed to solve: process "/bin/sh -c npm ci" did not complete successfully: exit code: 254

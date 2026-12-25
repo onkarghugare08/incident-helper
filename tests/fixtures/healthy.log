@@ -1,0 +1,7 @@
+2026-12-24 07:00:00,001 INFO  app: Starting inventory-api on 0.0.0.0:8080
+2026-12-24 07:00:00,350 INFO  db: Connected to postgres at db.internal:5432
+2026-12-24 07:00:01,002 INFO  app: GET /health 200 3ms
+2026-12-24 07:00:05,140 INFO  app: GET /api/items 200 41ms
+2026-12-24 07:00:09,912 INFO  app: POST /api/items 201 58ms
+2026-12-24 07:00:15,020 INFO  jobs: Nightly sync finished, 0 failed, 312 updated
+2026-12-24 07:00:20,500 INFO  app: GET /health 200 2ms
