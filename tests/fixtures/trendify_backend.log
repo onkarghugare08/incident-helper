@@ -1,0 +1,134 @@
+2026-12-25T07:11:26.182082800Z Server is running on port 5000
+2026-12-25T07:11:28.803060400Z Mongodb successfully connected
+2026-12-25T07:12:25.827494700Z Error fetching products MongoServerSelectionError: getaddrinfo ENOTFOUND mongo
+2026-12-25T07:12:25.827914600Z     at Topology.selectServer (/app/node_modules/mongoose/node_modules/mongodb/lib/sdam/topology.js:327:38)
+2026-12-25T07:12:25.827924200Z     at async tryOperation (/app/node_modules/mongoose/node_modules/mongodb/lib/operations/execute_operation.js:148:18)
+2026-12-25T07:12:25.827926900Z     at async executeOperation (/app/node_modules/mongoose/node_modules/mongodb/lib/operations/execute_operation.js:78:16)
+2026-12-25T07:12:25.827928600Z     at async FindCursor._initialize (/app/node_modules/mongoose/node_modules/mongodb/lib/cursor/find_cursor.js:62:26)
+2026-12-25T07:12:25.827930300Z     at async FindCursor.cursorInit (/app/node_modules/mongoose/node_modules/mongodb/lib/cursor/abstract_cursor.js:632:27)
+2026-12-25T07:12:25.827931900Z     at async FindCursor.fetchBatch (/app/node_modules/mongoose/node_modules/mongodb/lib/cursor/abstract_cursor.js:666:13)
+2026-12-25T07:12:25.827933500Z     at async FindCursor.next (/app/node_modules/mongoose/node_modules/mongodb/lib/cursor/abstract_cursor.js:342:17)
+2026-12-25T07:12:25.827935200Z     at async [Symbol.asyncIterator] (/app/node_modules/mongoose/node_modules/mongodb/lib/cursor/abstract_cursor.js:250:34)
+2026-12-25T07:12:25.827936900Z     at async FindCursor.toArray (/app/node_modules/mongoose/node_modules/mongodb/lib/cursor/abstract_cursor.js:422:26)
+2026-12-25T07:12:25.827938600Z     at async model.Query._find (/app/node_modules/mongoose/lib/query.js:2430:14) {
+2026-12-25T07:12:25.827940500Z   errorLabelSet: Set(0) {},
+2026-12-25T07:12:25.827942900Z   reason: TopologyDescription {
+2026-12-25T07:12:25.827944600Z     type: 'Single',
+2026-12-25T07:12:25.827946600Z     servers: Map(1) { 'mongo:27017' => [ServerDescription] },
+2026-12-25T07:12:25.827948800Z     stale: false,
+2026-12-25T07:12:25.827950900Z     compatible: true,
+2026-12-25T07:12:25.827952700Z     heartbeatFrequencyMS: 10000,
+2026-12-25T07:12:25.827954300Z     localThresholdMS: 15,
+2026-12-25T07:12:25.827956000Z     setName: null,
+2026-12-25T07:12:25.827957700Z     maxElectionId: null,
+2026-12-25T07:12:25.827959500Z     maxSetVersion: null,
+2026-12-25T07:12:25.827961200Z     commonWireVersion: 0,
+2026-12-25T07:12:25.827963000Z     logicalSessionTimeoutMinutes: null
+2026-12-25T07:12:25.827965100Z   },
+2026-12-25T07:12:25.827967400Z   code: undefined,
+2026-12-25T07:12:25.827969100Z   [cause]: MongoNetworkError: getaddrinfo ENOTFOUND mongo
+2026-12-25T07:12:25.827970900Z       at Socket.<anonymous> (/app/node_modules/mongoose/node_modules/mongodb/lib/cmap/connect.js:286:44)
+2026-12-25T07:12:25.827972800Z       at Object.onceWrapper (node:events:639:26)
+2026-12-25T07:12:25.827974500Z       at Socket.emit (node:events:524:28)
+2026-12-25T07:12:25.827976300Z       at emitErrorNT (node:internal/streams/destroy:169:8)
+2026-12-25T07:12:25.827978100Z       at emitErrorCloseNT (node:internal/streams/destroy:128:3)
+2026-12-25T07:12:25.827981900Z       at process.processTicksAndRejections (node:internal/process/task_queues:82:21) {
+2026-12-25T07:12:25.827983800Z     errorLabelSet: Set(1) { 'ResetPool' },
+2026-12-25T07:12:25.827985600Z     beforeHandshake: false,
+2026-12-25T07:12:25.827987400Z     [cause]: Error: getaddrinfo ENOTFOUND mongo
+2026-12-25T07:12:25.827989200Z         at GetAddrInfoReqWrap.onlookupall [as oncomplete] (node:dns:122:26) {
+2026-12-25T07:12:25.827991200Z       errno: -3008,
+2026-12-25T07:12:25.827993000Z       code: 'ENOTFOUND',
+2026-12-25T07:12:25.827995000Z       syscall: 'getaddrinfo',
+2026-12-25T07:12:25.827996700Z       hostname: 'mongo'
+2026-12-25T07:12:25.827998700Z     }
+2026-12-25T07:12:25.828000400Z   }
+2026-12-25T07:12:25.828002100Z }
+2026-12-25T07:12:28.797316300Z Error fetching products MongoServerSelectionError: getaddrinfo ENOTFOUND mongo
+2026-12-25T07:12:28.797366800Z     at Topology.selectServer (/app/node_modules/mongoose/node_modules/mongodb/lib/sdam/topology.js:327:38)
+2026-12-25T07:12:28.797423900Z     at async tryOperation (/app/node_modules/mongoose/node_modules/mongodb/lib/operations/execute_operation.js:148:18)
+2026-12-25T07:12:28.797470200Z     at async executeOperation (/app/node_modules/mongoose/node_modules/mongodb/lib/operations/execute_operation.js:78:16)
+2026-12-25T07:12:28.797474700Z     at async FindCursor._initialize (/app/node_modules/mongoose/node_modules/mongodb/lib/cursor/find_cursor.js:62:26)
+2026-12-25T07:12:28.797478600Z     at async FindCursor.cursorInit (/app/node_modules/mongoose/node_modules/mongodb/lib/cursor/abstract_cursor.js:632:27)
+2026-12-25T07:12:28.797481900Z     at async FindCursor.fetchBatch (/app/node_modules/mongoose/node_modules/mongodb/lib/cursor/abstract_cursor.js:666:13)
+2026-12-25T07:12:28.797485300Z     at async FindCursor.next (/app/node_modules/mongoose/node_modules/mongodb/lib/cursor/abstract_cursor.js:342:17)
+2026-12-25T07:12:28.797488400Z     at async [Symbol.asyncIterator] (/app/node_modules/mongoose/node_modules/mongodb/lib/cursor/abstract_cursor.js:250:34)
+2026-12-25T07:12:28.797491800Z     at async FindCursor.toArray (/app/node_modules/mongoose/node_modules/mongodb/lib/cursor/abstract_cursor.js:422:26)
+2026-12-25T07:12:28.797495100Z     at async model.Query._find (/app/node_modules/mongoose/lib/query.js:2430:14) {
+2026-12-25T07:12:28.797499300Z   errorLabelSet: Set(0) {},
+2026-12-25T07:12:28.797503600Z   reason: TopologyDescription {
+2026-12-25T07:12:28.797507000Z     type: 'Single',
+2026-12-25T07:12:28.797511000Z     servers: Map(1) { 'mongo:27017' => [ServerDescription] },
+2026-12-25T07:12:28.797515000Z     stale: false,
+2026-12-25T07:12:28.797518600Z     compatible: true,
+2026-12-25T07:12:28.797522300Z     heartbeatFrequencyMS: 10000,
+2026-12-25T07:12:28.797525900Z     localThresholdMS: 15,
+2026-12-25T07:12:28.797529500Z     setName: null,
+2026-12-25T07:12:28.797533000Z     maxElectionId: null,
+2026-12-25T07:12:28.797536400Z     maxSetVersion: null,
+2026-12-25T07:12:28.797540100Z     commonWireVersion: 0,
+2026-12-25T07:12:28.797543900Z     logicalSessionTimeoutMinutes: null
+2026-12-25T07:12:28.797547900Z   },
+2026-12-25T07:12:28.797552200Z   code: undefined,
+2026-12-25T07:12:28.797555700Z   [cause]: MongoNetworkError: getaddrinfo ENOTFOUND mongo
+2026-12-25T07:12:28.797559200Z       at Socket.<anonymous> (/app/node_modules/mongoose/node_modules/mongodb/lib/cmap/connect.js:286:44)
+2026-12-25T07:12:28.797562600Z       at Object.onceWrapper (node:events:639:26)
+2026-12-25T07:12:28.797566300Z       at Socket.emit (node:events:524:28)
+2026-12-25T07:12:28.797569900Z       at emitErrorNT (node:internal/streams/destroy:169:8)
+2026-12-25T07:12:28.797573300Z       at emitErrorCloseNT (node:internal/streams/destroy:128:3)
+2026-12-25T07:12:28.797578600Z       at process.processTicksAndRejections (node:internal/process/task_queues:82:21) {
+2026-12-25T07:12:28.797582200Z     errorLabelSet: Set(1) { 'ResetPool' },
+2026-12-25T07:12:28.797585700Z     beforeHandshake: false,
+2026-12-25T07:12:28.797589300Z     [cause]: Error: getaddrinfo ENOTFOUND mongo
+2026-12-25T07:12:28.797592600Z         at GetAddrInfoReqWrap.onlookupall [as oncomplete] (node:dns:122:26) {
+2026-12-25T07:12:28.797595900Z       errno: -3008,
+2026-12-25T07:12:28.797598900Z       code: 'ENOTFOUND',
+2026-12-25T07:12:28.797602000Z       syscall: 'getaddrinfo',
+2026-12-25T07:12:28.797605200Z       hostname: 'mongo'
+2026-12-25T07:12:28.797608500Z     }
+2026-12-25T07:12:28.797612600Z   }
+2026-12-25T07:12:28.797616100Z }
+2026-12-25T07:13:55.858904700Z Error fetching products MongoServerSelectionError: getaddrinfo ENOTFOUND mongo
+2026-12-25T07:13:55.858944600Z     at Topology.selectServer (/app/node_modules/mongoose/node_modules/mongodb/lib/sdam/topology.js:327:38)
+2026-12-25T07:13:55.858946900Z     at runNextTicks (node:internal/process/task_queues:60:5)
+2026-12-25T07:13:55.858948400Z     at process.processTimers (node:internal/timers:516:9)
+2026-12-25T07:13:55.858949500Z     at async tryOperation (/app/node_modules/mongoose/node_modules/mongodb/lib/operations/execute_operation.js:148:18)
+2026-12-25T07:13:55.858950700Z     at async executeOperation (/app/node_modules/mongoose/node_modules/mongodb/lib/operations/execute_operation.js:78:16)
+2026-12-25T07:13:55.858951800Z     at async FindCursor._initialize (/app/node_modules/mongoose/node_modules/mongodb/lib/cursor/find_cursor.js:62:26)
+2026-12-25T07:13:55.858952900Z     at async FindCursor.cursorInit (/app/node_modules/mongoose/node_modules/mongodb/lib/cursor/abstract_cursor.js:632:27)
+2026-12-25T07:13:55.858954100Z     at async FindCursor.fetchBatch (/app/node_modules/mongoose/node_modules/mongodb/lib/cursor/abstract_cursor.js:666:13)
+2026-12-25T07:13:55.858955200Z     at async FindCursor.next (/app/node_modules/mongoose/node_modules/mongodb/lib/cursor/abstract_cursor.js:342:17)
+2026-12-25T07:13:55.858961000Z     at async [Symbol.asyncIterator] (/app/node_modules/mongoose/node_modules/mongodb/lib/cursor/abstract_cursor.js:250:34) {
+2026-12-25T07:13:55.858962300Z   errorLabelSet: Set(0) {},
+2026-12-25T07:13:55.858964000Z   reason: TopologyDescription {
+2026-12-25T07:13:55.858965100Z     type: 'Single',
+2026-12-25T07:13:55.858966600Z     servers: Map(1) { 'mongo:27017' => [ServerDescription] },
+2026-12-25T07:13:55.858967600Z     stale: false,
+2026-12-25T07:13:55.858968500Z     compatible: true,
+2026-12-25T07:13:55.858969700Z     heartbeatFrequencyMS: 10000,
+2026-12-25T07:13:55.858970800Z     localThresholdMS: 15,
+2026-12-25T07:13:55.858971800Z     setName: null,
+2026-12-25T07:13:55.858972900Z     maxElectionId: null,
+2026-12-25T07:13:55.858974000Z     maxSetVersion: null,
+2026-12-25T07:13:55.858975200Z     commonWireVersion: 0,
+2026-12-25T07:13:55.858976400Z     logicalSessionTimeoutMinutes: null
+2026-12-25T07:13:55.858978400Z   },
+2026-12-25T07:13:55.858979800Z   code: undefined,
+2026-12-25T07:13:55.858981000Z   [cause]: MongoNetworkError: getaddrinfo ENOTFOUND mongo
+2026-12-25T07:13:55.858982100Z       at Socket.<anonymous> (/app/node_modules/mongoose/node_modules/mongodb/lib/cmap/connect.js:286:44)
+2026-12-25T07:13:55.858983400Z       at Object.onceWrapper (node:events:639:26)
+2026-12-25T07:13:55.858984500Z       at Socket.emit (node:events:524:28)
+2026-12-25T07:13:55.858985500Z       at emitErrorNT (node:internal/streams/destroy:169:8)
+2026-12-25T07:13:55.858986900Z       at emitErrorCloseNT (node:internal/streams/destroy:128:3)
+2026-12-25T07:13:55.859000400Z       at process.processTicksAndRejections (node:internal/process/task_queues:82:21) {
+2026-12-25T07:13:55.859003300Z     errorLabelSet: Set(1) { 'ResetPool' },
+2026-12-25T07:13:55.859004500Z     beforeHandshake: false,
+2026-12-25T07:13:55.859005500Z     [cause]: Error: getaddrinfo ENOTFOUND mongo
+2026-12-25T07:13:55.859006500Z         at GetAddrInfoReqWrap.onlookupall [as oncomplete] (node:dns:122:26) {
+2026-12-25T07:13:55.859007700Z       errno: -3008,
+2026-12-25T07:13:55.859008600Z       code: 'ENOTFOUND',
+2026-12-25T07:13:55.859009800Z       syscall: 'getaddrinfo',
+2026-12-25T07:13:55.859010900Z       hostname: 'mongo'
+2026-12-25T07:13:55.859012100Z     }
+2026-12-25T07:13:55.859013200Z   }
+2026-12-25T07:13:55.859014200Z }

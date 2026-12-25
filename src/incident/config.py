@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     chroma_port: int = 8002
     chroma_collection: str = "runbooks"
     runbooks_dir: str = "runbooks"
+    reports_dir: str = "reports"
     max_distance: float = 0.33  # cosine distance; a runbook further away is ignored
     max_issue_chars_with_runbooks: int = 1200  # issue budget when runbook text is added
     max_runbook_chars: int = 1200  # budget for the runbook text sent to the model

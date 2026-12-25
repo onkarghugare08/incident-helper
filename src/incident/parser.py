@@ -33,6 +33,9 @@ RULES: list[tuple[re.Pattern[str], int]] = [
 ]
 EXIT_CODE_RE = re.compile(r"\bexit(?:ed with)?\s*(?:code|status)\b[:=]?\s*(-?\d+)", re.I)
 ANSI_RE = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]")  # terminal colours, common in container logs
+NODE_FRAME_RE = re.compile(r"\s+at \S")  # "    at listOnTimeout (node:internal/timers:588:17)"
+NODE_CAUSE_RE = re.compile(r"\s*\[cause\]: (.+)")
+MONGO_LEVELS = {"F": "FATAL", "E": "ERROR", "W": "WARN", "I": "INFO"}
 TRACEBACK = "Traceback (most recent call last)"
 
 UUID_RE = re.compile(r"\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b")
@@ -107,6 +110,13 @@ def _json_line(line: str) -> tuple[str, str | None] | None:
     if not isinstance(obj, dict):
         return None
 
+    if isinstance(obj.get("t"), dict) and "s" in obj:  # MongoDB: {"t": {"$date": ...}, "s": "E", ...}
+        level = MONGO_LEVELS.get(str(obj["s"]), "DEBUG")
+        attr = obj.get("attr")
+        reason = attr.get("error") if isinstance(attr, dict) else None
+        message = f"{level} {obj.get('c', '')}: {obj.get('msg', '')}" + (f" ({reason})" if reason else "")
+        return message, obj["t"].get("$date")
+
     def first(*keys: str) -> str | None:
         return next((str(obj[k]) for k in keys if obj.get(k) is not None), None)
 
@@ -136,6 +146,23 @@ def _continues(events: list[Event], i: int, text: str, timestamp: str | None) ->
         return False
     prefix = _prefix(text)
     return bool(prefix) and prefix == _prefix(previous.text) and signature(text) != signature(previous.text)
+
+
+def _node_stack(lines: list[str], i: int) -> tuple[list[str], str, int]:
+    """The Node.js stack below error line i: (frames, innermost [cause], index after the stack)."""
+    frames: list[str] = []
+    cause = ""
+    j = i + 1
+    if j >= len(lines) or not NODE_FRAME_RE.match(lines[j]):
+        return frames, cause, j
+    while j < len(lines) and (lines[j][:1] in (" ", "\t") or lines[j].strip() == "}"):
+        found = NODE_CAUSE_RE.match(lines[j])
+        if found:
+            cause = found.group(1).strip()[:MAX_LINE]
+        elif NODE_FRAME_RE.match(lines[j]):
+            frames.append(lines[j].strip()[:CONTEXT_CHARS])
+        j += 1
+    return frames, cause, j
 
 
 def find_events(lines: list[str]) -> list[Event]:
@@ -174,7 +201,12 @@ def find_events(lines: list[str]) -> list[Event]:
                 i += 1
                 continue
             context = [c.strip()[:CONTEXT_CHARS] for c in lines[max(0, i - 2) : i] if c.strip()]
-            events.append(Event(severity, i + 1, text, timestamp, context=context))
+            frames, cause, after = _node_stack(lines, i)
+            events.append(
+                Event(severity, i + 1, text, timestamp, cause, frames[:2] or context, line_no_last=after)
+            )
+            i = after
+            continue
         i += 1
     return events
 
@@ -210,10 +242,17 @@ def group_and_rank(events: list[Event]) -> list[Issue]:
     return sorted(groups.values(), key=lambda g: (-g.level, -g.count, g.first_line))
 
 
-def analyze_text(text: str, top: int = 5) -> tuple[list[Issue], dict[str, int]]:
-    """Mask secrets, find problem lines, group them. Returns (top issues, stats)."""
+def analyze_text(
+    text: str, top: int = 5, times: list[str] | None = None
+) -> tuple[list[Issue], dict[str, int]]:
+    """Mask secrets, find problem lines, group them. Returns (top issues, stats).
+
+    `times` holds one timestamp per line and replaces the timestamps found in the text.
+    """
     lines = mask_secrets(ANSI_RE.sub("", text)).splitlines()
     events = find_events(lines)
+    for event in events if times else []:
+        event.timestamp = times[event.line_no - 1]
     issues = group_and_rank(events)
     stats = {"lines": len(lines), "problem_lines": len(events), "groups": len(issues)}
     return issues[:top], stats

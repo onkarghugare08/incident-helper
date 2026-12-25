@@ -1,4 +1,4 @@
-"""`uv run incident analyze <file>` (or a piped log) and `uv run incident docker <container>`."""
+"""`uv run incident analyze <file>` (or a piped log), `docker <container>`, `report <containers>`."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ from pathlib import Path
 
 from incident.config import Settings
 from incident.graph import analyze, build_graph
+from incident.postmortem import build_report_graph, create_report
 from incident.report import to_text
 from incident.sources import DEFAULT_TAIL, SourceError, docker_logs, list_containers
 
@@ -50,9 +51,23 @@ def main(argv: list[str] | None = None) -> None:
     analyze_cmd.add_argument("file", nargs="?", default="-", help="log file (default: read stdin)")
     docker_cmd = commands.add_parser("docker", help="analyze a container's logs (read-only)")
     docker_cmd.add_argument("container", nargs="?", help="container name (default: list containers)")
-    docker_cmd.add_argument("--since", help="only newer lines, e.g. 30m, 2h or 2026-12-25T10:00:00")
-    docker_cmd.add_argument("--tail", type=int, default=DEFAULT_TAIL, help="last N lines (default: %(default)s)")
+    report_cmd = commands.add_parser("report", help="write an incident report about containers")
+    report_cmd.add_argument("containers", nargs="+", help="container names")
+    for cmd in (docker_cmd, report_cmd):
+        cmd.add_argument("--since", help="only newer lines, e.g. 30m, 2h or 2026-12-25T10:00:00")
+        cmd.add_argument("--tail", type=int, default=DEFAULT_TAIL, help="last N lines (default: %(default)s)")
     args = parser.parse_args(argv)
+
+    if args.command == "report":
+        print("Reading logs and writing the report...", file=sys.stderr)
+        try:
+            result = create_report(build_report_graph(), args.containers, args.since, args.tail)
+        except SourceError as exc:
+            raise SystemExit(str(exc)) from exc
+        if result["warning"]:
+            print(result["warning"], file=sys.stderr)
+        print(f"Report written: {result['path']}" if result["path"] else "No errors found; no report written.")
+        return
 
     if args.command == "docker":
         try:

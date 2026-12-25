@@ -6,14 +6,14 @@ import pytest
 from conftest import FIXTURES, RecordingModel, fixture_text, ollama_ready
 from incident import runbooks
 from incident.config import Settings
-from incident.eval import RUNBOOK_CASES
+from incident.eval import RUNBOOK_CASES, read_sample
 from incident.graph import RUNBOOK_RULE, SYSTEM_PROMPT, analyze, build_graph, runbooks_prompt
 from incident.parser import analyze_text
 from incident.report import to_json, to_text
 from incident.runbooks import Match, RunbooksUnavailable, chunk_markdown, ingest, load_chunks, search
 
 EXAMPLES = FIXTURES.parents[1] / "runbooks"
-VOCABULARY = ["postgres", "refused", "nginx", "upstream", "oomkilled", "memory", "npm", "package"]
+VOCABULARY = ["postgres", "refused", "nginx", "upstream", "oomkilled", "memory", "npm", "package", "disk"]
 
 
 class FakeEmbeddings:
@@ -188,7 +188,7 @@ def index_ready() -> bool:
 )
 def test_live_top_issue_finds_the_right_runbook():
     unrelated = ["ERROR disk: No space left on device /var/log", "ERROR tls: certificate has expired"]
-    issues = [analyze_text(fixture_text(name))[0][0] for name in RUNBOOK_CASES]
+    issues = [analyze_text(read_sample(name))[0][0] for name in RUNBOOK_CASES]
     queries = [f"{i.example}\n{i.detail}".strip() for i in issues]
     found = runbooks.get_retriever(Settings())(queries + unrelated)
     assert [m and m.file for m in found] == [

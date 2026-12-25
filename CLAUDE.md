@@ -53,6 +53,11 @@ the top few); the model only explains a short, prepared summary.
 | D24 | CLI only | No container endpoint in the API | The API has no login; revisit in Phase 6 |
 | D25 | kubectl later | `kubectl logs` is its own later step | A context can point at a real cluster, so it needs its own safety rules |
 | D26 | Colour codes | Terminal colour codes are removed in `parse`, before masking (files too) | *Added during build:* container logs often have them, and they hid `ERROR` from the level search |
+| D27 | Real use case | Trendify (your MERN shop) with a real MongoDB outage; trimmed real logs are the test fixtures | You asked for a real use case (2026-12-25) |
+| D28 | Report facts | Code writes every time, count and command; the model only drafts Summary and Likely cause, marked "AI draft" | The 1.5B model changes commands and mixes up issues (D21) |
+| D29 | Report times | `docker logs --timestamps`, prefix cut off before parsing, UTC. Masking must keep the number of lines | Trendify's backend writes no timestamps; this also restores the order of stdout and stderr |
+| D30 | Report name | The container whose worst error came first | It is closest to the cause; the frontend only passes the error on |
+| D31 | Answer form last | The SUMMARY/CAUSE form stands at the end of the prompt | *Added during build:* same as D18; the model left out CAUSE when it stood in the system prompt |
 
 ## Roadmap
 
@@ -420,3 +425,101 @@ it read the logs of every container on the machine. Revisit with auth in Phase 6
 
 `kubectl logs` (unless you choose it above), following logs live, several containers at once,
 Docker Compose service names, remote Docker hosts, API access to containers.
+
+---
+
+## Phase 4 plan — Incident report from a real incident (STATUS: DONE, 2026-12-25)
+
+Goal: `uv run incident report <container> [<container> ...]` writes a Markdown postmortem
+draft to `reports/`, tested on a real outage of **Trendify**, your own MERN shop
+(https://github.com/onkarghugare08/trendify-ecommerce).
+
+### Real use case: Trendify's database goes down
+
+Trendify (chosen 2026-12-25) has three containers: `mern-frontend` (nginx) → `mern-backend`
+(Node/Express) → `mern-mongo` (MongoDB 7). The outage is caused on purpose, on this laptop:
+
+1. Clone Trendify next to this project (`../trendify-ecommerce`; its code is not changed) and
+   start it with its own `docker-compose.yml` and a local `.env` with throwaway values.
+2. Load the shop's product list normally, then `docker stop mern-mongo`.
+3. Keep requesting products for about 2 minutes, start MongoDB again, check it recovers.
+4. `uv run incident report mern-frontend mern-backend mern-mongo --since 30m`.
+
+RAM: Trendify is stopped before the analysis (`docker logs` works on stopped containers), so
+it never runs at the same time as the model. The first setup downloads base images (MongoDB
+is the big one).
+
+### The report (`reports/2026-12-25-1030-mern-backend.md`)
+
+| Section | Filled by |
+|---------|-----------|
+| Title, containers, time range | code |
+| Summary (2-3 sentences) and likely cause | **model**, marked "AI draft, check" |
+| Impact: first/last error, duration, failed requests (HTTP 5xx count) | code |
+| Timeline: container started/stopped, first and last time of each error group | code |
+| Evidence: top error groups per container, with example lines | code |
+| Actions: exact Fix steps from the matched runbook as a checklist (D21) | code |
+| Users affected, owner, follow-ups | left as `TODO` for you |
+
+The model never writes times, counts or commands. If it is down, the report is still
+written, with `TODO` in its two sections (D11).
+
+### Gaps found with Trendify-style logs (tried on the current parser, 2026-12-25)
+
+- **MongoDB logs are not understood:** `{"s":"E", "t":{"$date":...}}` gives 0 problems. Add
+  its level letters (F/E/W) and date.
+- **Node errors are split:** one error and its `[cause]:` line become 2 groups. Join the
+  indented `at ...` lines and the cause into one event, like Python tracebacks.
+- **The backend writes no timestamps**, so its errors can't be put on a timeline. For
+  reports, use `docker logs --timestamps`, cut the prefix off each line before parsing (so
+  D12 and traceback grouping still work) and keep it as the event's time, in UTC.
+
+### Graph
+
+`parse → retrieve → explain` stays for `analyze` and `docker`. The report gets its own small
+graph, `collect → retrieve → draft → write`, with its own generated diagram in `docs/`.
+
+### Files
+
+- New: `src/incident/postmortem.py` (graph, template), `tests/test_postmortem.py`,
+  `runbooks/examples/mongodb-down.md` (written for Trendify's containers).
+- Changed: `parser.py` (MongoDB, Node), `sources.py` (timestamps, start/stop times), `cli.py`,
+  `viz.py`, `eval.py`.
+- Real logs from the outage are saved as `tests/fixtures/trendify_*.log` after a check that
+  they hold no secrets or personal data, so the tests keep using the real incident.
+- `reports/` stays git-ignored; an existing report is never overwritten.
+
+### Done when
+
+- [x] The Trendify outage gives one report covering all three containers
+- [x] Its timeline has MongoDB stopping, the first backend error and the recovery, in order
+- [x] Failed-request count and duration match what the outage script measured
+- [x] The MongoDB runbook's Fix steps are in the report word for word
+- [x] No secret in the report; the report is still written when the model is down
+- [x] All tests and `incident-eval` pass; results recorded here
+
+### Results (2026-12-25)
+
+| Measured by | Failed requests | Failures from / to (UTC) | MongoDB stopped / started |
+|-------------|-----------------|--------------------------|---------------------------|
+| Outage script | 31 of its 58 | 07:12:25 / 07:13:55 | 07:11:54 / 07:13:55 |
+| Report | 31 (of 88 in the log, incl. browser visits) | 07:12:25 / 07:13:55 | 07:11:55 / 07:13:55 |
+
+- The model named the right cause (MongoDB container stopped); mongodb-down matched and its
+  Fix steps are in the report word for word. A report takes about 22 s.
+- `uv run pytest`: 117 passed. `incident-eval`: 7/7 (new: trendify_backend, 2/2 facts).
+- Trendify stayed running while the report was made (about 360 MB), not stopped first as
+  planned: stopping it would replace MongoDB's stop time from the outage.
+- **Run the report before stopping the containers.** Docker only keeps the last stop, and
+  `mern-backend` ends with exit code 137 on `docker stop`, which counts as a failure (D23).
+- "Duration" is first to last *logged* error. Users were stuck about 30 s earlier: the
+  backend waits 30 s for MongoDB before it logs an error.
+
+Seen in Trendify (not changed): the shop's pages call `https://mern-ecommerce-ngdf.onrender.com`
+(`frontend/src/utils/Api.ts`), not the local backend; `/health` answers 200 without a database;
+login tokens fall back to `secret123`; there is no root `.gitignore`, so `.env` can be committed.
+
+### Out of scope for Phase 4
+
+Changing Trendify, its Kubernetes manifests, `kubectl logs`, PDF/Word export, sending reports
+to Slack or email, an API endpoint for reports.

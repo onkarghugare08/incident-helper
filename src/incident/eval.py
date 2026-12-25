@@ -14,6 +14,8 @@ from pathlib import Path
 
 from incident.graph import analyze, build_graph
 
+# logs of a real outage, saved with Docker's timestamps in front of each line
+DOCKER_STAMP_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T[\d:.]+Z ", re.M)
 FIXTURES = Path(__file__).resolve().parents[2] / "tests" / "fixtures"
 
 # file -> (word expected in the top issue, patterns that must all appear in the explanation)
@@ -29,6 +31,10 @@ CASES: dict[str, tuple[str, list[str]]] = {
     "k8s_pod.log": ("OOMKilled", [r"\bmemory\b", r"\b(limits?|leak|increase|raise)\b"]),
     "docker_build.log": ("ENOENT", [r"package\.json", r"\b(COPY|context|path|directory|WORKDIR|copied)\b"]),
     "secrets.log": ("AccessDenied", [r"\b(permissions?|credentials?|access|IAM|policy|key)\b"]),
+    "trendify_backend.log": (
+        "MongoServerSelectionError",
+        [r"\b(mongo(db)?|mern-mongo|database)\b", r"\b(stopped|down|not running|start|reach\w*|resolve\w*)\b"],
+    ),
 }
 
 # file -> (runbook that must match the top issue, facts found only in that runbook)
@@ -37,7 +43,13 @@ RUNBOOK_CASES: dict[str, tuple[str, list[str]]] = {
     "nginx_error.log": ("nginx-upstream-timeout.md", [r"scale-shop-api\.sh", r"make reports-pause", r"debug/slow"]),
     "k8s_pod.log": ("k8s-oomkilled.md", [r"CACHE_MAX_ITEMS", r"3Gi", r"make deploy-worker"]),
     "docker_build.log": ("docker-build-context.md", [r"make image", r"package-lock\.json"]),
+    "trendify_backend.log": ("mongodb-down.md", [r"docker start mern-mongo", r"localhost:3000/health"]),
 }
+
+
+def read_sample(name: str) -> str:
+    text = (FIXTURES / name).read_text(encoding="utf-8")
+    return DOCKER_STAMP_RE.sub("", text) if name.startswith("trendify_") else text
 
 
 def facts_found(name: str, text: str) -> str:
@@ -64,7 +76,7 @@ def main() -> None:
             continue
         top_word, patterns = CASES[name]
         start = time.perf_counter()
-        result = analyze(graph, (FIXTURES / name).read_text(encoding="utf-8"), name)
+        result = analyze(graph, read_sample(name), name)
         seconds = time.perf_counter() - start
         top_ok = bool(result["issues"]) and top_word in result["issues"][0].example
         text = result["explanation"]
@@ -83,12 +95,12 @@ def main() -> None:
             print(f"runbook facts in the answer: {facts_found(name, text)}")
         print(text, "\n")
         if plain_graph and name in RUNBOOK_CASES:
-            plain = analyze(plain_graph, (FIXTURES / name).read_text(encoding="utf-8"), name)
+            plain = analyze(plain_graph, read_sample(name), name)
             print(f"--- {name} without runbooks: facts {facts_found(name, plain['explanation'])}")
             print(plain["explanation"], "\n")
 
     if "healthy.log" in names:
-        healthy = analyze(graph, (FIXTURES / "healthy.log").read_text(encoding="utf-8"), "healthy.log")
+        healthy = analyze(graph, read_sample("healthy.log"), "healthy.log")
         healthy_ok = not healthy["issues"] and not healthy["explanation"]
         passed += healthy_ok
         print(f"=== healthy.log: {'PASS' if healthy_ok else 'FAIL'} (no issues, model not called)")
