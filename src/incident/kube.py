@@ -102,8 +102,10 @@ def workload_log(
         if event.get("reason") == "Killing" and not pods:
             finished = max(finished or time, time)
         if event.get("type") == "Warning":
-            # a failed health check is a symptom; the other warnings can be the cause
-            level = "WARN" if event.get("reason") == "Unhealthy" else "ERROR"
+            # A failed health check is a symptom, and an autoscaler without metrics (normal just after a
+            # start) stops nothing. The other warnings can be the cause.
+            harmless = event.get("reason") == "Unhealthy" or event["involvedObject"].get("kind") == "HorizontalPodAutoscaler"
+            level = "WARN" if harmless else "ERROR"
             message = " ".join(event.get("message", "").split())
             rows.append((time, f"{level} Kubernetes event {event.get('reason')}: {message}"))
 

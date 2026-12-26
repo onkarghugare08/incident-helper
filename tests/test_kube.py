@@ -105,6 +105,19 @@ def test_stopped_database_is_named_first(fake, tmp_path):
     assert "not about these" not in text and "too old" not in text and "hunter2" not in text
 
 
+def test_autoscaler_warning_is_not_the_cause(fake, tmp_path):
+    """From the first EKS drill: this event came before the outage and gave the report the wrong name."""
+    outage = mongo_outage()
+    hpa = event("backend", "FailedGetResourceMetric", "failed to get cpu utilization: no metrics", "2026-12-26T10:03:00Z")
+    hpa["involvedObject"]["kind"] = "HorizontalPodAutoscaler"
+    outage["events"].append(hpa)
+    fake(**outage)
+    s = settings(reports_dir=str(tmp_path))
+    graph = build_report_graph(RecordingModel("SUMMARY: s\nCAUSE: c"), s, no_runbooks, partial(workload_log, s))
+    text = open(create_report(graph, ["backend", "mongo"], SINCE)["path"], encoding="utf-8").read()
+    assert text.startswith("# Incident: mongo, 2026-12-26 10:05 UTC")
+
+
 def test_healthy_workload_has_no_errors(fake):
     fake(pods={"mongo": [pod("mongo-0")]}, logs={"mongo-0": "2026-12-26T10:01:00Z ready\n"})
     log = workload_log(settings(), "mongo", SINCE)
