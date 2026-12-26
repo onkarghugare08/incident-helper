@@ -1,6 +1,6 @@
 # Incident Helper
 
-Give it a log file or a Docker container. It groups the errors, finds the matching runbook, explains the likely cause, and can draft an incident report. The AI models run on your own computer, so logs never leave it.
+Give it a log file, a Docker container or Kubernetes workloads. It groups the errors, finds the matching runbook, explains the likely cause, and can draft an incident report. The AI models run on your own computer, so logs never leave it.
 
 **Stack:** Python 3.12, LangGraph, Ollama (`qwen2.5:1.5b`, `nomic-embed-text`), Chroma, FastAPI, pytest
 
@@ -8,7 +8,7 @@ Give it a log file or a Docker container. It groups the errors, finds the matchi
 
 ```mermaid
 flowchart LR
-    A[Log file or<br/>Docker container] --> B[Mask secrets, then find,<br/>group and rank errors]
+    A[Log file, Docker<br/>or Kubernetes] --> B[Mask secrets, then find,<br/>group and rank errors]
     B -->|no errors| E[Done, no AI used]
     B --> C[Find the matching runbook<br/>embeddings + Chroma]
     C --> D[Explain the cause<br/>or draft a report<br/>local LLM]
@@ -65,11 +65,21 @@ uv run incident report my-web my-api my-db       # write a report to reports/
 uv run uvicorn incident.api:app                  # HTTP API, docs at localhost:8000/docs
 ```
 
+### Kubernetes
+
+```bash
+export KUBE_CONTEXT=my-cluster KUBE_NAMESPACE=shop
+uv run incident k8s-report web api db --since 1h    # names are the pods' `app` labels
+KUBE_WORKLOADS=web,api,db uv run incident watch     # write a report whenever an alert fires
+```
+
+There is no default cluster, so the wrong one can't be read by mistake. `watch` asks Alertmanager every 30 seconds and reports on alerts with the label `incident_report: "true"`. To read with fewer rights, set `KUBE_AS` to a read-only service account. [TrendWear](https://github.com/onkarghugare08/trendwear-aiops) is a complete example on AWS EKS.
+
 Runbooks are Markdown files in `runbooks/` with `Symptoms`, `Cause` and `Fix` sections. See [runbooks/examples](runbooks/examples).
 
 ## Safety
 
-- It only reads. It runs `docker ps`, `docker inspect` and `docker logs`, and the AI never chooses a command.
+- It only reads. It runs `docker ps`, `docker inspect`, `docker logs`, `kubectl get` and `kubectl logs`, and the AI never chooses a command.
 - Common passwords, tokens and keys are masked before anything is printed or sent to the model.
 - If the model or Chroma is down, you still get the grouped errors.
 - The API has no login, so keep it on your own machine.
@@ -86,7 +96,7 @@ The secrets in `tests/` are fake, and are there to test the masking.
 ## Limits
 
 - The model is very small and can be wrong. In one drill it guessed a reason for an outage that wasn't true, so check its draft against the evidence.
-- It explains problems after they happen. It does not predict them or send alerts.
-- It reads files and Docker logs, not Kubernetes or CloudWatch yet.
+- It explains problems after they happen. It does not predict them or raise alerts itself.
+- It reads files, Docker and Kubernetes logs, not CloudWatch yet.
 
 Design decisions and test results for each phase are in [CLAUDE.md](CLAUDE.md).
