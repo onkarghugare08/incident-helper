@@ -1,16 +1,20 @@
-"""`uv run incident analyze <file>` (or a piped log), `docker <container>`, `report <containers>`."""
+"""`uv run incident analyze <file>` (or a piped log), `docker <container>`, `report <containers>`,
+`k8s-report <workloads>`, `watch`."""
 
 from __future__ import annotations
 
 import argparse
 import sys
+from functools import partial
 from pathlib import Path
 
 from incident.config import Settings
 from incident.graph import analyze, build_graph
+from incident.kube import workload_log
 from incident.postmortem import build_report_graph, create_report
 from incident.report import to_text
 from incident.sources import DEFAULT_TAIL, SourceError, docker_logs, list_containers
+from incident.watch import watch
 
 MAX_BYTES = 50 * 1024 * 1024
 
@@ -53,15 +57,34 @@ def main(argv: list[str] | None = None) -> None:
     docker_cmd.add_argument("container", nargs="?", help="container name (default: list containers)")
     report_cmd = commands.add_parser("report", help="write an incident report about containers")
     report_cmd.add_argument("containers", nargs="+", help="container names")
-    for cmd in (docker_cmd, report_cmd):
+    k8s_cmd = commands.add_parser("k8s-report", help="write an incident report about Kubernetes workloads")
+    k8s_cmd.add_argument("containers", nargs="+", metavar="workload", help="value of the pods' `app` label")
+    commands.add_parser("watch", help="write a report whenever an alert fires (Kubernetes)")
+    for cmd in (docker_cmd, report_cmd, k8s_cmd):
         cmd.add_argument("--since", help="only newer lines, e.g. 30m, 2h or 2026-12-25T10:00:00")
         cmd.add_argument("--tail", type=int, default=DEFAULT_TAIL, help="last N lines (default: %(default)s)")
     args = parser.parse_args(argv)
 
-    if args.command == "report":
+    if args.command == "watch":
+        settings = Settings()
+        workloads = [name.strip() for name in settings.kube_workloads.split(",") if name.strip()]
+        if not settings.kube_context or not workloads:
+            raise SystemExit("Set KUBE_CONTEXT and KUBE_WORKLOADS first.")
+        graph = build_report_graph(settings=settings, reader=partial(workload_log, settings))
+        try:
+            watch(settings, lambda since: create_report(graph, workloads, since))
+        except KeyboardInterrupt:
+            print("Stopped.")
+        return
+
+    if args.command in ("report", "k8s-report"):
         print("Reading logs and writing the report...", file=sys.stderr)
         try:
-            result = create_report(build_report_graph(), args.containers, args.since, args.tail)
+            if args.command == "k8s-report":
+                graph = build_report_graph(reader=partial(workload_log, Settings()))
+            else:
+                graph = build_report_graph()
+            result = create_report(graph, args.containers, args.since, args.tail)
         except SourceError as exc:
             raise SystemExit(str(exc)) from exc
         if result["warning"]:

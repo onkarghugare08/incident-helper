@@ -22,3 +22,11 @@ class Settings(BaseSettings):
     max_distance: float = 0.33  # cosine distance; a runbook further away is ignored
     max_issue_chars_with_runbooks: int = 1200  # issue budget when runbook text is added
     max_runbook_chars: int = 1200  # budget for the runbook text sent to the model
+
+    kube_context: str = ""  # must be set: kubectl's current context may be another cluster
+    kube_namespace: str = "default"
+    kube_as: str = ""  # read as this account, e.g. system:serviceaccount:shop:incident-reader
+    kube_workloads: str = ""  # comma-separated `app` labels that `incident watch` reports on
+    alertmanager_namespace: str = "monitoring"
+    alertmanager_service: str = "kube-prometheus-stack-alertmanager:9093"
+    watch_seconds: int = 30
